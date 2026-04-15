@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纤维爱心花朵效果</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #0d1117;
+            overflow: hidden;
+            position: relative;
+        }
+        .code-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.2;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext x='10' y='20' fill='%2358a6ff' font-size='12'%3E<style>%3C/text%3E%3Ctext x='10' y='40' fill='%2358a6ff' font-size='12'%3E.banner%7B%3C/text%3E%3Ctext x='10' y='60' fill='%2358a6ff' font-size='12'%3E  position:absolute;%3C/text%3E%3Ctext x='10' y='80' fill='%2358a6ff' font-size='12'%3E%7D%3C/text%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            pointer-events: none;
+        }
+        .flower {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'%3E%3Ccircle cx='7.5' cy='7.5' r='7' fill='pink' opacity='0.8'/%3E%3Ccircle cx='6' cy='6' r='2' fill='white'/%3E%3Ccircle cx='9' cy='6' r='2' fill='white'/%3E%3Ccircle cx='6' cy='9' r='2' fill='white'/%3E%3Ccircle cx='9' cy='9' r='2' fill='white'/%3E%3C/svg%3E");
+            border-radius: 50%;
+            pointer-events: none;
+            transform-origin: center;
+        }
+        .control {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #238636;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #2ea043;
+        }
+    </style>
+</head>
+<body>
+    <div class="code-bg"></div>
+    <div class="control">
+        <button id="startBtn">生成纤维爱心花朵</button>
+    </div>
+    <script>
+        // 生成爱心形状的点集
+        function generateHeartPoints(centerX, centerY, size, count) {
+            const points = [];
+            for (let t = 0; t < Math.PI * 2; t += Math.PI * 2 / count) {
+                const x = 16 * Math.sin(t) ** 3;
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                const posX = centerX + x * size / 16;
+                const posY = centerY + y * size / 16;
+                points.push({ x: posX, y: posY });
+            }
+            return points;
+        }
+
+        // 生成纤维线条和花朵
+        function createFlowerEffect() {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const size = Math.min(window.innerWidth, window.innerHeight) / 3;
+            const pointCount = 100;
+            const points = generateHeartPoints(centerX, centerY, size, pointCount);
+
+            // 生成纤维线条（简化为两点间的花朵生成）
+            for (let i = 0; i < pointCount; i++) {
+                const startX = centerX;
+                const startY = centerY;
+                const endX = points[i].x;
+                const endY = points[i].y;
+                const segmentCount = 20;
+                const color = i % 2 === 0 ? "pink" : "limegreen";
+
+                for (let j = 0; j < segmentCount; j++) {
+                    const t = j / segmentCount;
+                    const x = startX + (endX - startX) * t;
+                    const y = startY + (endY - startY) * t;
+                    const flower = document.createElement("div");
+                    flower.className = "flower";
+                    flower.style.left = `${x - 7.5}px`;
+                    flower.style.top = `${y - 7.5}px`;
+                    flower.style.backgroundColor = color;
+                    flower.style.animation = `fadeIn 0.5s ease ${j * 0.05}s forwards`;
+                    document.body.appendChild(flower);
+
+                    // 随机生成更多花朵
+                    if (Math.random() > 0.7) {
+                        for (let k = 0; k < 3; k++) {
+                            const randomX = x + (Math.random() - 0.5) * 20;
+                            const randomY = y + (Math.random() - 0.5) * 20;
+                            const randomFlower = document.createElement("div");
+                            randomFlower.className = "flower";
+                            randomFlower.style.left = `${randomX - 7.5}px`;
+                            randomFlower.style.top = `${randomY - 7.5}px`;
+                            randomFlower.style.backgroundColor = color;
+                            randomFlower.style.animation = `fadeIn 0.5s ease ${(j + k) * 0.05}s forwards`;
+                            document.body.appendChild(randomFlower);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 点击按钮开始生成
+        document.getElementById("startBtn").addEventListener("click", createFlowerEffect);
+
+        // 定义动画样式（通过JS动态添加）
+        const style = document.createElement("style");
+        style.textContent = `
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
